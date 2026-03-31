@@ -1,0 +1,112 @@
+[
+  {
+    "_desc": "【推荐】统一入口：自动管理上下文续接、自动 sync/async 切换，一个工具满足所有场景",
+    "url": "http://YOUR_SERVER_IP:3401/amcp/claude",
+    "function": {
+      "name": "claude_code",
+      "description": "向本地 Claude Code 发送指令，执行代码任务。自动管理对话上下文（同一聊天中多次调用会延续上一轮的记忆）。任务简短时立即返回结果，任务复杂时自动切换异步模式并实时推送进度。支持代码分析、修改、生成、重构等各类任务。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "发给 Claude Code 的完整指令。例如：'解释 main.py 的作用'、'在 utils.py 中添加一个日志函数'、'分析整个项目的架构'"
+          },
+          "project": {
+            "type": "string",
+            "description": "（可选）项目别名，需在后台 params.projects 中预先配置。例如填写 'myapp' 而无需填写完整路径"
+          },
+          "working_dir": {
+            "type": "string",
+            "description": "（可选）目标项目的完整目录路径。有 project 别名时可忽略此字段"
+          },
+          "new_session": {
+            "type": "boolean",
+            "description": "（可选）设为 true 时强制开启全新对话，清除当前聊天的历史上下文。默认自动续接"
+          }
+        },
+        "required": ["prompt"]
+      }
+    },
+    "frontend": {
+      "title": "Claude Code",
+      "tips": "控制本地 Claude Code 执行代码任务。同一对话中自动保持上下文，复杂任务自动异步处理。"
+    },
+    "params": {
+      "auth_token": "YOUR_SECRET_TOKEN",
+      "default_working_dir": "/Users/user/your_project",
+      "allowed_working_dirs": ["/Users/user/projects/"],
+      "projects": {
+        "myapp": "/Users/user/projects/myapp",
+        "api": "/Users/user/projects/api-server"
+      },
+      "quick_timeout": 25,
+      "async_timeout": 300,
+      "progress_interval": 4
+    }
+  },
+
+  {
+    "_desc": "文件分析：接收 AgentPlus 上传的文件，交由 Claude Code 处理",
+    "url": "http://YOUR_SERVER_IP:3401/amcp/claude_file",
+    "function": {
+      "name": "claude_code_file",
+      "description": "将文件发送给本地 Claude Code 进行分析处理。支持代码文件、CSV、文本等格式，Claude Code 会读取文件内容并按照你的指令进行处理。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_url": {
+            "type": "string",
+            "description": "要分析的文件 URL（由 AgentPlus 平台提供）"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "（可选）对文件的处理指令，例如：'分析这段代码有什么 bug' 或 '把这个 CSV 的数据做成可视化代码'"
+          },
+          "project": {
+            "type": "string",
+            "description": "（可选）项目别名"
+          },
+          "working_dir": {
+            "type": "string",
+            "description": "（可选）执行任务的项目目录路径"
+          },
+          "new_session": {
+            "type": "boolean",
+            "description": "（可选）设为 true 时强制开启全新对话"
+          }
+        },
+        "required": ["file_url"]
+      }
+    },
+    "frontend": {
+      "title": "Claude Code 文件分析",
+      "tips": "上传文件后由本地 Claude Code 进行分析，可附带处理指令。"
+    },
+    "params": {
+      "auth_token": "YOUR_SECRET_TOKEN",
+      "default_working_dir": "/Users/user/your_project",
+      "allowed_working_dirs": ["/Users/user/projects/"],
+      "projects": {
+        "myapp": "/Users/user/projects/myapp",
+        "api": "/Users/user/projects/api-server"
+      },
+      "sync_timeout": 60
+    }
+  },
+
+  {
+    "_desc": "【配置说明】所有工具共用参数说明，以及鉴权方式",
+    "_auth_note": "鉴权 Token 须通过请求头 X-Auth-Token 传递，在 AgentPlus 工具的 headers 中添加：X-Auth-Token: YOUR_SECRET_TOKEN",
+    "_params_reference": {
+      "auth_token": "鉴权 Token，与请求头 X-Auth-Token 对应",
+      "default_working_dir": "未传 project/working_dir 时的默认工作目录",
+      "allowed_working_dirs": "允许操作的目录白名单（安全隔离用）",
+      "projects": "项目别名字典，key 为别名，value 为绝对路径",
+      "quick_timeout": "统一入口同步阶段的超时秒数（超出自动升级异步），默认 25",
+      "sync_timeout": "同步接口的超时秒数，默认 60",
+      "async_timeout": "异步任务的最大执行秒数，默认 300",
+      "progress_interval": "异步进度推送间隔秒数，默认 4"
+    }
+  }
+]
